@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mars Tracker</title>
+<style>
+:root{--navy:#202a38;--bg:#f4f6f9;--panel:#fff;--text:#182230;--muted:#718096;--line:#e5eaf0;--green:#16a36a;--red:#ef4444;--blue:#3998e8;--shadow:0 8px 28px rgba(22,34,51,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--text)}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:11px 15px;font-weight:650}button:disabled{opacity:.4;cursor:not-allowed}
+.app{max-width:1250px;margin:auto;min-height:100vh;padding:22px}.top{background:var(--navy);color:white;border-radius:18px 18px 0 0;padding:22px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.brand{font-size:23px;font-weight:800;letter-spacing:.5px}.sub{color:#c5cfdb;font-size:13px;margin-top:3px}.demo{background:#124d39;color:#7ce3b5;padding:5px 10px;border-radius:20px;font-size:12px}
+.rolebar{background:#293647;padding:0 24px 18px;display:flex;gap:10px}.rolebar button{flex:1;background:#3a4655;color:#dce4ee}.rolebar button.active{background:white;color:#182230}
+.layout{background:var(--panel);border:1px solid var(--line);border-top:0;border-radius:0 0 18px 18px;box-shadow:var(--shadow);overflow:hidden;display:grid;grid-template-columns:205px 1fr;min-height:680px}
+.sidebar{background:#f8fafc;border-right:1px solid var(--line);padding:16px 12px}.nav{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:transparent;color:#536174;margin:3px 0}.nav.active{background:#e8f3ee;color:#08794c}.main{padding:25px;min-width:0}.pagehead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}h1{font-size:23px;margin:0}h2{font-size:17px;margin:0 0 12px}p.hint,.muted{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}.card{background:white;border:1px solid var(--line);border-radius:14px;padding:17px;margin-bottom:14px}.stat{background:#f7f9fc;border:1px solid var(--line);border-radius:13px;padding:17px}.stat strong{display:block;font-size:28px;margin:6px 0}.stat span{color:var(--muted);font-size:12px}.field{display:flex;flex-direction:column;gap:6px;margin:12px 0}.field label{font-size:13px;font-weight:650;color:#526071}.field input,.field select,.field textarea,.toolbar select,.toolbar input{width:100%;padding:11px 12px;border:1px solid #dce3eb;border-radius:10px;background:white;color:var(--text);outline:none}.field textarea{min-height:75px;resize:vertical}.btn-green{background:var(--green);color:white}.btn-red{background:var(--red);color:white}.btn-light{background:#edf1f5;color:#344154}.btn-outline{background:white;border:1px solid var(--line);color:#344154}.timerbox{text-align:center;background:#f7faf8;border:1px solid #dcefe5;border-radius:16px;padding:22px;margin:18px 0}.timer{font-size:clamp(42px,8vw,72px);font-weight:800;letter-spacing:2px;font-variant-numeric:tabular-nums;margin:12px 0}.timer-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}.timer-actions button{font-size:20px;padding:20px}.pill{display:inline-flex;padding:5px 9px;border-radius:20px;background:#e8f7ef;color:#08794c;font-size:12px;font-weight:700}.pill.gray{background:#edf1f5;color:#64748b}.pill.red{background:#fff0f0;color:#c53030}.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.item{border:1px solid var(--line);border-radius:12px;padding:13px;margin:9px 0}.item-title{font-weight:700}.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}.toolbar select{width:auto;min-width:155px}.chart-wrap{height:245px;position:relative}.chart-wrap canvas{width:100%;height:100%}.barlist{display:grid;gap:11px}.barrow{display:grid;grid-template-columns:90px 1fr 42px;gap:10px;align-items:center;font-size:13px}.track{height:12px;background:#edf1f5;border-radius:20px;overflow:hidden}.fill{height:100%;background:var(--blue);border-radius:20px}.week{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}.day{border:1px solid var(--line);border-radius:10px;padding:10px 4px;text-align:center;background:white}.day.selected{border-color:var(--blue);background:#eff7ff}.day strong{display:block;font-size:13px}.day small{color:var(--muted)}.calendar-entry{border-left:4px solid var(--blue);background:#f5f8fc;padding:10px;border-radius:7px;margin:7px 0;font-size:13px}.toast{padding:11px 13px;background:#eef8f2;border-radius:10px;color:#08794c;font-size:13px;margin:12px 0}.empty{padding:25px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+@media(max-width:800px){.app{padding:10px}.layout{grid-template-columns:1fr}.sidebar{display:flex;overflow:auto;border-right:0;border-bottom:1px solid var(--line);gap:4px}.nav{width:auto;white-space:nowrap}.main{padding:17px}.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.timer-actions{grid-template-columns:1fr}.week{gap:3px}.day{padding:8px 1px}.grid{gap:8px}.stat{padding:12px}.rolebar{padding:0 14px 14px}.top{padding:18px}}
+
+/* 3D office simulation inside Records */
+.sim-wrap{border:1px solid #dfe6ee;border-radius:16px;background:linear-gradient(145deg,#f5f8fc,#e9eef5);padding:16px;margin-bottom:16px;overflow:hidden}
+.sim-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.sim-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:#64748b}
+.sim-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;background:#18a66b}
+.office-stage{position:relative;min-height:470px;perspective:1000px;overflow:hidden;border-radius:13px;background:radial-gradient(ellipse at 50% 40%,#fff 0,#eaf0f7 65%,#dfe7f0 100%);border:1px solid #d7e0ea}
+.office-floor{position:absolute;left:50%;top:48%;width:min(780px,94%);height:370px;transform:translate(-50%,-50%) rotateX(58deg) rotateZ(-35deg);transform-style:preserve-3d;background:repeating-linear-gradient(0deg,transparent 0 48px,#d5deea 49px 50px),repeating-linear-gradient(90deg,#f7f9fc 0 48px,#d5deea 49px 50px);border:3px solid #b8c6d6;box-shadow:0 24px 0 #c4cfdb,0 36px 35px #64748b33}
+.office-room{position:absolute;width:31%;height:42%;transform-style:preserve-3d;border:2px solid #aab8c8;background:linear-gradient(145deg,#f8fbff,#dfe8f2);box-shadow:0 10px 0 #bdc9d6,0 14px 14px #64748b22}
+.office-room:before{content:"";position:absolute;left:-2px;top:100%;width:100%;height:13px;background:#b8c5d3;transform:skewX(-35deg);transform-origin:top}
+.office-room:after{content:"";position:absolute;right:-13px;top:0;width:13px;height:100%;background:#c4cfdb;transform:skewY(-55deg);transform-origin:left}
+.office-room.r1{left:3%;top:5%}.office-room.r2{right:3%;top:5%}.office-room.r3{left:3%;bottom:5%}.office-room.r4{right:3%;bottom:5%}.office-room.r5{left:34.5%;top:31%;width:31%;height:38%;background:linear-gradient(145deg,#f4fbf7,#d9eee3)}
+.room-label{position:absolute;top:8px;left:10px;font-size:10px;font-weight:800;letter-spacing:.5px;color:#435267;text-transform:uppercase;background:#ffffffc9;padding:4px 7px;border-radius:5px;z-index:5}
+.room-prop{position:absolute;width:42%;height:24%;left:28%;top:44%;background:#b7c8d9;border:2px solid #8da2b8;box-shadow:0 7px 0 #91a7bd;transform:translateZ(10px)}
+.room-prop:before{content:"";position:absolute;left:8%;right:8%;top:-9px;height:8px;background:#d9e4ee;border:1px solid #91a7bd}
+.room-prop:after{content:"";position:absolute;left:10%;bottom:-18px;width:7px;height:18px;background:#8298ae;box-shadow:60px 0 #8298ae}
+.avatar{position:absolute;z-index:8;left:var(--x,50%);top:var(--y,60%);width:42px;height:68px;transform:translate(-50%,-50%);filter:drop-shadow(5px 7px 3px #34405435);animation:walkBob 1.1s ease-in-out infinite}
+.avatar .head{position:absolute;left:11px;top:0;width:21px;height:22px;border-radius:45% 45% 42% 42%;background:linear-gradient(120deg,#f7cda9,#d99d78);border:1px solid #bd8468;z-index:3}
+.avatar .hair{position:absolute;left:10px;top:-2px;width:23px;height:10px;border-radius:12px 12px 4px 4px;background:#394354;z-index:4}
+.avatar .body{position:absolute;left:7px;top:21px;width:29px;height:28px;border-radius:8px 8px 5px 5px;background:linear-gradient(100deg,var(--shirt,#3998e8),#1d4774);border:1px solid #ffffff80}
+.avatar .arm{position:absolute;top:25px;left:2px;width:8px;height:25px;border-radius:7px;background:#dca987;transform:rotate(15deg);transform-origin:top}
+.avatar .arm.a2{left:33px;transform:rotate(-15deg)}
+.avatar .leg{position:absolute;top:46px;left:12px;width:8px;height:20px;border-radius:5px;background:#334155;transform-origin:top;animation:legs .55s ease-in-out infinite alternate}
+.avatar .leg.l2{left:23px;animation-delay:.25s}
+.avatar-name{position:absolute;left:50%;top:70px;transform:translateX(-50%);white-space:nowrap;font-size:10px;font-weight:800;color:#243244;background:#ffffffed;border:1px solid #d5dee8;padding:3px 6px;border-radius:5px}
+.avatar-status{position:absolute;right:-3px;top:-4px;width:10px;height:10px;border:2px solid white;border-radius:50%;background:#18a66b}
+.avatar.idle .avatar-status{background:#94a3b8}.avatar.breaking .avatar-status{background:#f59e0b}
+.avatar.idle{animation:none}.avatar.idle .leg{animation:none}
+@keyframes walkBob{0%,100%{margin-top:0}50%{margin-top:-4px}}
+@keyframes legs{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+.sim-members{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:9px;margin-top:12px}
+.sim-member{background:white;border:1px solid #e1e7ef;border-radius:10px;padding:10px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.sim-member b{font-size:12px}.sim-member small{display:block;color:#718096;font-size:10px;margin-top:3px}
+@media(max-width:600px){.office-stage{min-height:390px}.office-floor{width:125%;height:310px}.office-room{width:36%;height:39%}.office-room.r1{left:0}.office-room.r2{right:0}.office-room.r3{left:0}.office-room.r4{right:0}.office-room.r5{left:32%;width:36%}.room-label{font-size:8px;padding:3px}.avatar{transform:translate(-50%,-50%) scale(.82)}}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top"><div><div class="brand">MARS TRACKER</div><div class="sub">Team activity & time management</div></div><span class="demo">LOCAL PROTOTYPE</span></header>
+  <div class="rolebar"><button id="adminRole" class="active" onclick="setRole('admin')">Admin Workspace</button><button id="employeeRole" onclick="setRole('employee')">Employee Workspace</button></div>
+  <div class="layout">
+    <aside class="sidebar" id="sidebar"></aside>
+    <main class="main" id="main"></main>
+  </div>
+</div>
+<script>
+const KEY='marsTracker_v1';
+const defaults={
+ team:['Ahmad','Sarah','Budi','Dika'],
+ projects:[{name:'Mars',tags:['Routine Activity','Production','Design','Break']},{name:'MUFIN',tags:['Design','Printing','Customer Service','Break']},{name:'Internal',tags:['Administration','Meeting','Break']}],
+ records:[
+ {id:1,name:'Ahmad',description:'Buat PPT',project:'Mars',tag:'Routine Activity',start:Date.now()-24*60000,end:null,day:new Date().toISOString().slice(0,10)},
+ {id:2,name:'Sarah',description:'Design poster',project:'MUFIN',tag:'Design',start:Date.now()-52*60000,end:null,day:new Date().toISOString().slice(0,10)},
+ {id:3,name:'Budi',description:'Print order',project:'Mars',tag:'Production',start:Date.now()-90*60000,end:Date.now()-45*60000,day:new Date().toISOString().slice(0,10)}
+ ]};
+let data=load(),role='admin',page='dashboard',employee=data.team[0]||'',selectedDay=new Date().toISOString().slice(0,10),timerInterval=null;
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||structuredClone(defaults)}catch(e){return JSON.parse(JSON.stringify(defaults))}}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function fmt(ms){let s=Math.max(0,Math.floor(ms/1000));return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(n=>String(n).padStart(2,'0')).join(':')}
+function duration(r){return (r.end||Date.now())-r.start}
+function activeFor(name){return data.records.find(r=>r.name===name&&!r.end)}
+function setRole(r){role=r;page=r==='admin'?'dashboard':'timer';if(!data.team.includes(employee))employee=data.team[0]||'';render()}
+const adminPages=[['dashboard','▦','Dashboard'],['calendar','▦','Calendar'],['team','♙','Team'],['projects','▣','Projects'],['tags','◇','Tags'],['records','☷','Records']];
+function render(){
+ clearInterval(timerInterval);
+ document.getElementById('adminRole').classList.toggle('active',role==='admin');document.getElementById('employeeRole').classList.toggle('active',role==='employee');
+ let nav=role==='admin'?adminPages:[['timer','◷','My Timer'],['myrecords','☷','My Records']];
+ document.getElementById('sidebar').innerHTML=nav.map(([id,ic,label])=>`<button class="nav ${page===id?'active':''}" onclick="go('${id}')">${ic} ${label}</button>`).join('');
+ if(role==='employee')employeeView();else ({dashboard,calendar,team,projects,tags,records}[page]||dashboard)();
+ if(role==='admin' && (page==='dashboard'||page==='calendar')) timerInterval=setInterval(()=>{if(page==='dashboard')dashboard();else if(page==='calendar')calendar()},15000); else if(role==='admin' && page==='records') timerInterval=setInterval(()=>{records()},5000);
+}
+function go(p){page=p;render()}
+function employeeView(){
+ const a=activeFor(employee);
+ document.getElementById('main').innerHTML=page==='myrecords'?myRecords():`
+ <div class="pagehead"><div><h1>My Workspace</h1><p class="hint">Your personal work timer</p></div><span class="pill">Employee</span></div>
+ <div class="field"><label>Employee account</label><select id="employeeSelect" onchange="employee=this.value;render()">${data.team.map(n=>`<option ${n===employee?'selected':''}>${esc(n)}</option>`).join('')}</select></div>
+ <div class="card"><div class="muted">CURRENT ACTIVITY</div><h2 style="margin-top:9px">${a?esc(a.description):'Ready for a new job'}</h2><div class="muted">${a?esc(a.project)+' · '+esc(a.tag):'Choose a description, project and tag below.'}</div>
+ <div class="timerbox"><div class="muted">ELAPSED TIME</div><div class="timer" id="liveTimer">${a?fmt(duration(a)):'00:00:00'}</div><span class="pill ${a?'':'gray'}">${a?'TIMER RUNNING':'NOT STARTED'}</span></div>
+ <div class="timer-actions"><button class="btn-green" ${a?'disabled':''} onclick="startTimer()">▶ START</button><button class="btn-red" ${!a?'disabled':''} onclick="stopTimer()">■ STOP</button></div></div>
+ <div class="card"><h2>New job</h2><div class="field"><label>Description</label><textarea id="desc" placeholder="Example: Buat PPT">Buat PPT</textarea></div><div class="field"><label>Project</label><select id="projectSelect" onchange="updateTagOptions()">${data.projects.map(p=>`<option>${esc(p.name)}</option>`).join('')}</select></div><div class="field"><label>Tag</label><select id="tagSelect">${(data.projects[0]?.tags||[]).map(t=>`<option>${esc(t)}</option>`).join('')}</select></div></div>
+ <div class="card"><h2>Recent activity</h2>${data.records.filter(r=>r.name===employee).sort((a,b)=>b.start-a.start).slice(0,6).map(recordHTML).join('')||'<div class="empty">No records yet.</div>'}</div>`;
+ if(a){clearInterval(timerInterval);timerInterval=setInterval(()=>{let el=document.getElementById('liveTimer');if(el)el.textContent=fmt(duration(a))},1000)}
+}
+function updateTagOptions(){let p=data.projects.find(p=>p.name===document.getElementById('projectSelect').value);document.getElementById('tagSelect').innerHTML=(p?.tags||[]).map(t=>`<option>${esc(t)}</option>`).join('')}
+function startTimer(){if(!employee||activeFor(employee))return;let description=document.getElementById('desc').value.trim(),project=document.getElementById('projectSelect').value,tag=document.getElementById('tagSelect').value;if(!description)return alert('Please enter a job description.');data.records.push({id:Date.now(),name:employee,description,project,tag,start:Date.now(),end:null,day:new Date().toISOString().slice(0,10)});save();render()}
+function stopTimer(){let r=activeFor(employee);if(!r)return;r.end=Date.now();save();clearInterval(timerInterval);render()}
+function recordHTML(r){return `<div class="item"><div class="row"><span class="item-title">${esc(r.name)} · ${esc(r.description)}</span><span class="pill ${r.end?'gray':''}">${r.end?'Stopped':'Running'}</span></div><div class="muted">${esc(r.project)} · ${esc(r.tag)}</div><div class="muted">${new Date(r.start).toLocaleString()} · ${fmt(duration(r))}</div></div>`}
+function myRecords(){return `<div class="pagehead"><h1>My Records</h1></div>${data.records.filter(r=>r.name===employee).sort((a,b)=>b.start-a.start).map(recordHTML).join('')||'<div class="empty">No records yet.</div>'}`}
+function dashboard(){
+ let active=data.records.filter(r=>!r.end),todayKey=new Date().toISOString().slice(0,10),todayRows=data.records.filter(r=>r.day===todayKey),todayTotal=todayRows.reduce((s,r)=>s+duration(r),0),
+ weekStart=new Date();weekStart.setHours(0,0,0,0);weekStart.setDate(weekStart.getDate()-6);
+ let weekRows=data.records.filter(r=>new Date(r.day+'T00:00:00')>=weekStart),weekTotal=weekRows.reduce((s,r)=>s+duration(r),0),
+ hoursBy=data.team.map(n=>({name:n,hours:data.records.filter(r=>r.name===n).reduce((s,r)=>s+duration(r),0)/3600000}));
+ document.getElementById('main').innerHTML=`<div class="pagehead"><div><h1>Team Dashboard</h1><p class="hint">Live overview of your entire team</p></div><span class="pill">LIVE OVERVIEW</span></div>
+ <div class="grid">
+ <div class="stat"><span>TEAM MEMBERS</span><strong>${data.team.length}</strong><div class="muted">People in workspace</div></div>
+ <div class="stat"><span>ACTIVE TIMERS</span><strong>${active.length}</strong><div class="muted">Working right now</div></div>
+ <div class="stat"><span>TIME TRACKED TODAY</span><strong style="font-size:22px">${fmt(todayTotal)}</strong><div class="muted">Combined team time</div></div>
+ <div class="stat"><span>TIME TRACKED THIS WEEK</span><strong style="font-size:22px">${fmt(weekTotal)}</strong><div class="muted">Last 7 days</div></div></div>
+ <div class="card"><h2>Working time per team member</h2><p class="hint">Total tracked hours for each employee</p><div class="chart-wrap"><canvas id="teamChart"></canvas></div></div>
+ <div class="card"><h2>Activity breakdown by tag</h2><div class="chart-wrap"><canvas id="activityChart"></canvas></div><div class="muted">Total hours grouped by tag</div></div>
+ <div class="card"><div class="row"><h2>Currently working</h2><span class="pill">${active.length} active</span></div>${active.map(recordHTML).join('')||'<div class="empty">No active timers right now.</div>'}</div>
+ <div class="card"><div class="row"><h2>Latest activity</h2><button class="btn-outline" onclick="go('records')">View all records</button></div>${data.records.slice().sort((a,b)=>b.start-a.start).slice(0,6).map(recordHTML).join('')||'<div class="empty">No time entries yet.</div>'}</div>`;
+ drawTeamChart();drawChart();
+}
+function drawTeamChart(){let c=document.getElementById('teamChart');if(!c)return;let ctx=c.getContext('2d'),w=c.clientWidth,h=c.clientHeight,dpr=window.devicePixelRatio||1;c.width=w*dpr;c.height=h*dpr;ctx.scale(dpr,dpr);let vals=data.team.map(n=>({name:n,hours:data.records.filter(r=>r.name===n).reduce((s,r)=>s+duration(r),0)/3600000}));if(!vals.length){ctx.fillStyle='#718096';ctx.fillText('No team members yet',12,28);return}let max=Math.max(1,...vals.map(x=>x.hours)),left=95,right=48,top=16,rowH=Math.min(48,(h-30)/vals.length);ctx.font='12px sans-serif';vals.forEach((v,i)=>{let y=top+i*rowH+rowH/2;ctx.textAlign='right';ctx.fillStyle='#526071';ctx.fillText(v.name,left-12,y+4);ctx.fillStyle='#edf1f5';ctx.fillRect(left,y-8,Math.max(0,w-left-right),16);ctx.fillStyle='#3998e8';ctx.fillRect(left,y-8,(w-left-right)*(v.hours/max),16);ctx.textAlign='left';ctx.fillStyle='#526071';ctx.fillText(v.hours.toFixed(1)+'h',w-right+7,y+4)})}
+function drawChart(){let c=document.getElementById('activityChart');if(!c)return;let ctx=c.getContext('2d'),w=c.clientWidth,h=c.clientHeight,dpr=window.devicePixelRatio||1;c.width=w*dpr;c.height=h*dpr;ctx.scale(dpr,dpr);let vals={};data.records.forEach(r=>vals[r.tag]=(vals[r.tag]||0)+duration(r)/3600000);let entries=Object.entries(vals);if(!entries.length){ctx.fillStyle='#718096';ctx.fillText('No activity data yet',12,30);return}let max=Math.max(1,...entries.map(e=>e[1])),barW=Math.min(54,(w-40)/entries.length-12),gap=(w-40)/entries.length;entries.forEach(([name,v],i)=>{let x=25+i*gap,y=h-35,barH=(h-80)*v/max;ctx.fillStyle='#3998e8';ctx.fillRect(x,y-barH,barW,barH);ctx.fillStyle='#526071';ctx.font='11px sans-serif';ctx.textAlign='center';ctx.fillText(v.toFixed(1)+'h',x+barW/2,y-barH-7);ctx.fillText(name.slice(0,10),x+barW/2,h-13)})}
+function calendar(){let days=[];for(let i=6;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);days.push(d)}let key=selectedDay;document.getElementById('main').innerHTML=`<div class="pagehead"><div><h1>Team Calendar</h1><p class="hint">Daily activity timeline</p></div><input type="date" value="${key}" onchange="selectedDay=this.value;calendar()" style="padding:9px;border:1px solid var(--line);border-radius:9px"></div><div class="week">${days.map(d=>{let k=d.toISOString().slice(0,10);return `<button class="day ${k===key?'selected':''}" onclick="selectedDay='${k}';calendar()"><strong>${d.toLocaleDateString('en',{weekday:'short'})}</strong><small>${d.getDate()}</small></button>`}).join('')}</div><div class="card" style="margin-top:16px"><h2>${new Date(key+'T12:00:00').toLocaleDateString('en',{weekday:'long',month:'long',day:'numeric'})}</h2>${data.records.filter(r=>r.day===key).sort((a,b)=>a.start-b.start).map(recordHTML).join('')||'<div class="empty">No time entries on this date.</div>'}</div>`}
+function team(){document.getElementById('main').innerHTML=`<div class="pagehead"><h1>Team Management</h1></div><div class="card"><h2>Add team member</h2><div class="toolbar"><input id="newMember" placeholder="Employee name"><button class="btn-green" onclick="addMember()">＋ Add member</button></div></div><div class="card"><h2>Team members</h2>${data.team.map(n=>`<div class="item row"><div><b>${esc(n)}</b><div class="muted">${activeFor(n)?'Timer running':'No active timer'}</div></div><button class="btn-red" onclick="removeMember('${esc(n)}')" ${activeFor(n)?'disabled':''}>Remove</button></div>`).join('')||'<div class="empty">No team members.</div>'}</div>`}
+function addMember(){let n=document.getElementById('newMember').value.trim();if(!n||data.team.some(x=>x.toLowerCase()===n.toLowerCase()))return alert('Enter a unique name.');data.team.push(n);employee=n;save();team()}
+function removeMember(n){if(activeFor(n))return alert('Stop the timer first.');if(!confirm('Remove '+n+' from the team? Past records will remain.'))return;data.team=data.team.filter(x=>x!==n);if(employee===n)employee=data.team[0]||'';save();team()}
+function projects(){document.getElementById('main').innerHTML=`<div class="pagehead"><h1>Projects</h1></div><div class="card"><div class="toolbar"><input id="newProject" placeholder="Project name"><button class="btn-green" onclick="addProject()">＋ Add project</button></div></div>${data.projects.map(p=>`<div class="item row"><div><b>${esc(p.name)}</b><div class="muted">${p.tags.length} tags</div></div><button class="btn-red" onclick="removeProject('${esc(p.name)}')">Remove</button></div>`).join('')}`}
+function addProject(){let n=document.getElementById('newProject').value.trim();if(!n||data.projects.some(p=>p.name.toLowerCase()===n.toLowerCase()))return;data.projects.push({name:n,tags:['General','Break']});save();projects()}
+function removeProject(n){if(!confirm('Remove project '+n+'? Existing records will remain.'))return;data.projects=data.projects.filter(p=>p.name!==n);save();projects()}
+function tags(){document.getElementById('main').innerHTML=`<div class="pagehead"><h1>Tag Management</h1></div><div class="card"><div class="field"><label>Project</label><select id="tagProject" onchange="tags()">${data.projects.map(p=>`<option>${esc(p.name)}</option>`).join('')}</select></div><div class="toolbar"><input id="newTag" placeholder="New tag"><button class="btn-green" onclick="addTag()">＋ Add tag</button></div>${(data.projects.find(p=>p.name===document.getElementById('tagProject')?.value)?.tags||data.projects[0]?.tags||[]).map(t=>`<div class="item row"><span>${esc(t)}</span><button class="btn-red" onclick="removeTag('${esc(document.getElementById('tagProject')?.value||data.projects[0]?.name)}','${esc(t)}')">Remove</button></div>`).join('')}</div>`}
+function addTag(){let p=document.getElementById('tagProject').value,n=document.getElementById('newTag').value.trim(),o=data.projects.find(x=>x.name===p);if(n&&o&&!o.tags.includes(n)){o.tags.push(n);save();tags()}}
+function removeTag(p,t){let o=data.projects.find(x=>x.name===p);if(o){o.tags=o.tags.filter(x=>x!==t);save();tags()}}
+function records(){
+ document.getElementById('main').innerHTML=`
+ <div class="pagehead"><div><h1>Team Records & 3D Office</h1><p class="hint">Live office simulation based on each employee's active timer, plus the recorded work history.</p></div><span class="pill">3D SIMULATION</span></div>
+ <section class="sim-wrap">
+  <div class="sim-head"><div><h2 style="margin:0">Mars Office — Live View</h2><div class="muted">Characters represent team members and move according to their current activity.</div></div>
+  <div class="sim-legend"><span><i class="sim-dot"></i>Working</span><span>🟠 Break</span><span>⚪ Idle / no active timer</span></div></div>
+  <div class="office-stage" id="officeStage">
+   <div class="office-floor"></div>
+   <div class="office-room r1"><span class="room-label">Production</span><div class="room-prop"></div></div>
+   <div class="office-room r2"><span class="room-label">Graphic Design</span><div class="room-prop"></div></div>
+   <div class="office-room r3"><span class="room-label">Printing</span><div class="room-prop"></div></div>
+   <div class="office-room r4"><span class="room-label">Administration</span><div class="room-prop"></div></div>
+   <div class="office-room r5"><span class="room-label">Break Area</span><div class="room-prop"></div></div>
+   ${officeAvatars()}
+  </div>
+  <div class="sim-members">${officeMemberCards()}</div>
+ </section>
+ <div class="card"><div class="row"><h2>Time Records</h2><span class="muted">History is read-only</span></div>
+ <div class="toolbar"><select id="recordFilter" onchange="filterRecords()"><option value="All">All employees</option>${data.team.map(n=>`<option>${esc(n)}</option>`).join('')}</select><select id="statusFilter" onchange="filterRecords()"><option value="All">All statuses</option><option value="Running">Running</option><option value="Stopped">Stopped</option></select></div>
+ <div id="recordList">${recordList()}</div></div>`;
+}
+function officeRoomFor(r){
+ if(!r)return 'idle';
+ const v=(r.tag+' '+r.project+' '+r.description).toLowerCase();
+ if(v.includes('break')||v.includes('rest'))return 'break';
+ if(v.includes('print'))return 'printing';
+ if(v.includes('design')||v.includes('ppt')||v.includes('graphic'))return 'design';
+ if(v.includes('admin')||v.includes('meeting')||v.includes('report'))return 'admin';
+ if(v.includes('production')||v.includes('packing')||v.includes('product'))return 'production';
+ return 'production';
+}
+function officeAvatars(){
+ const positions={
+ production:[[16,31],[23,38],[12,26],[25,29]],
+ design:[[77,30],[83,37],[73,25],[86,29]],
+ printing:[[17,75],[24,82],[12,70],[26,74]],
+ admin:[[78,75],[84,82],[73,69],[87,75]],
+ break:[[50,55],[57,60],[44,61],[52,68]],
+ idle:[[49,15],[55,19],[45,20],[60,16]]
+ };
+ const colors=['#3998e8','#8b6bd6','#e28b43','#239b85','#d45c7b'];
+ return data.team.map((name,i)=>{
+  const r=activeFor(name),room=officeRoomFor(r),p=positions[room][i%4];
+  const cls=room==='idle'?'idle':room==='break'?'breaking':'';
+  return `<div class="avatar ${cls}" style="--x:${p[0]}%;--y:${p[1]}%;--shirt:${colors[i%colors.length]}"><div class="hair"></div><div class="head"></div><div class="body"></div><div class="arm"></div><div class="arm a2"></div><div class="leg"></div><div class="leg l2"></div><span class="avatar-status"></span><span class="avatar-name">${esc(name)}</span></div>`;
+ }).join('');
+}
+function officeMemberCards(){
+ return data.team.map(name=>{
+  const r=activeFor(name),room=officeRoomFor(r),label=room==='idle'?'Idle / no timer':room==='break'?'On break':room==='design'?'Graphic Design':room==='printing'?'Printing':room==='admin'?'Administration':'Production';
+  return `<div class="sim-member"><div><b>${esc(name)}</b><small>${r?esc(r.description):'No active timer'}</small></div><span class="pill ${!r?'gray':room==='break'?'red':''}">${label}</span></div>`;
+ }).join('');
+}
+function recordList(){let emp=document.getElementById('recordFilter')?.value||'All',st=document.getElementById('statusFilter')?.value||'All';return data.records.filter(r=>(emp==='All'||r.name===emp)&&(st==='All'||(r.end?'Stopped':'Running')===st)).sort((a,b)=>b.start-a.start).map(recordHTML).join('')||'<div class="empty">No matching records.</div>'}
+function filterRecords(){document.getElementById('recordList').innerHTML=recordList()}
+render();
+</script>
+</body>
+</html>
